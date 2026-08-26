@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">Nugget</string>
+    <string name="today_s_nugget">Today\'s Nugget</string>
+    <string name="enter_today_s_thought">Enter today\'s thought…</string>
+    <string name="save">Save</string>
+    <string name="status_no_nugget">No nugget set for today yet.</string>
+    <string name="status_nugget_set">Nugget saved — showing in your notification.</string>
+    <string name="error_blank">Nugget can\'t be empty.</string>
+    <string name="error_too_long">Nugget is too long (max 180 characters).</string>
+
+    <string name="notification_channel_name">Today\'s Nugget</string>
+    <string name="notification_channel_description">Shows your saved nugget for the day</string>
 </resources>

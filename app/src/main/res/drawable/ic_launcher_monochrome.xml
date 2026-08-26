@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Themed/mono icon layer: flat single-color silhouette.
+         The system applies its own tint (e.g. wallpaper-based color) at render time,
+         so fillColor here is just a neutral placeholder. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M41,31 L59,27 L74,35 L80,50 L75,65 L63,77 L46,80 L33,69 L27,54 L31,39 Z" />
+</vector>
