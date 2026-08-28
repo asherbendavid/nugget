@@ -5,9 +5,6 @@
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
-      <SelectionState runConfigName="NuggetRepositoryTest">
-        <option name="selectionMode" value="DROPDOWN" />
-      </SelectionState>
       <SelectionState runConfigName="writeViaOneInstance_readViaFreshInstance_matchesOnDisk()">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>

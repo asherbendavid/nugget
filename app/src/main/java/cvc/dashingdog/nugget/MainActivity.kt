@@ -8,10 +8,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import cvc.dashingdog.nugget.NuggetApplication
 import cvc.dashingdog.nugget.R
+import cvc.dashingdog.nugget.alarms.AlarmScheduler
 import cvc.dashingdog.nugget.data.NuggetRepository
 import cvc.dashingdog.nugget.databinding.ActivityMainBinding
 import cvc.dashingdog.nugget.logic.NuggetState
+import cvc.dashingdog.nugget.logic.SystemDateProvider
 import cvc.dashingdog.nugget.notifications.NuggetNotificationManager
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -90,5 +93,26 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        // Phase 2: verify alarms are scheduled correctly.
+        // This catches cases where the app was killed by the OS and alarms were lost,
+        // or on first launch after the app is installed.
+        lifecycleScope.launch {
+            viewModel.state.first().let { uiState ->
+                val scheduler = AlarmScheduler(applicationContext)
+                scheduler.scheduleIfNeeded(
+                    nuggetState = uiState.nuggetState,
+                    reminderState = uiState.reminderState,
+                    reminderMinutesSinceMidnight = uiState.reminderMinutesSinceMidnight,
+                    postedDate = uiState.postedDate,
+                    dateProvider = SystemDateProvider()
+                )
+            }
+        }
+
     }
 }
