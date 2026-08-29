@@ -8,8 +8,12 @@ import cvc.dashingdog.nugget.logic.ReminderScheduler
 import cvc.dashingdog.nugget.logic.ReminderState
 import cvc.dashingdog.nugget.logic.RolloverResult
 import cvc.dashingdog.nugget.logic.NuggetUiState
+import cvc.dashingdog.nugget.permissions.PermissionChecker
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import android.content.Context
+import cvc.dashingdog.nugget.alarms.AlarmScheduler
+import cvc.dashingdog.nugget.logic.SystemDateProvider
 
 /**
  * Use-case layer: turns the pure results from logic/ (MidnightRollover,
@@ -108,5 +112,55 @@ class NuggetRepository(
             }
         }
         return action
+    }
+
+    /**
+     * Check current OS permission and battery optimization status, and update
+     * the cached state in DataStore if anything has changed.
+     *
+     * This is called on every app resume (MainActivity.onResume) so that if the
+     * user grants/denies notification permission or changes battery optimization
+     * settings while the app is backgrounded, the yellow warning bar appears or
+     * disappears immediately without needing to manually restart the app.
+     *
+     * The comparison is done to avoid unnecessary writes — if permission state
+     * hasn't changed, DataStore is not touched.
+     */
+    suspend fun syncPermissionStates(context: Context) {
+        val checker = PermissionChecker(context)
+        val current = dataStore.state.first()
+
+        val newPermissionState = checker.getNotificationPermissionState()
+        val newBatteryState = checker.getBatteryOptimizationState()
+
+        // Only write if something actually changed
+        if (current.permissionState != newPermissionState ||
+            current.batteryOptimizationState != newBatteryState
+        ) {
+            dataStore.save(current.copy(
+                permissionState = newPermissionState,
+                batteryOptimizationState = newBatteryState
+            ))
+        }
+    }
+
+    /**
+     * Update the daily reminder time and immediately reschedule the reminder
+     * alarm to reflect it — don't wait for the next app resume's
+     * scheduleIfNeeded() pass, since the user just explicitly changed this.
+     */
+    suspend fun setReminderTime(context: Context, minutesSinceMidnight: Int) {
+        val current = dataStore.state.first()
+        val updated = current.copy(reminderMinutesSinceMidnight = minutesSinceMidnight)
+        dataStore.save(updated)
+
+        val scheduler = AlarmScheduler(context)
+        scheduler.scheduleIfNeeded(
+            nuggetState = updated.nuggetState,
+            reminderState = updated.reminderState,
+            reminderMinutesSinceMidnight = updated.reminderMinutesSinceMidnight,
+            postedDate = updated.postedDate,
+            dateProvider = SystemDateProvider()
+        )
     }
 }

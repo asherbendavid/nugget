@@ -32,13 +32,21 @@ enum class ReminderState {
  *   when NO_NUGGET_SET. This is what MidnightRollover compares against
  *   "today" to decide whether to clear — it must be persisted (not derived)
  *   so it survives process death / reboot per §4D.
+ * @param permissionState the runtime state of POST_NOTIFICATIONS permission
+ *   (Android 13+). Cached here so the yellow warning bar can appear immediately
+ *   on app start before async checks complete. Checked/updated on every resume.
+ * @param batteryOptimizationState the app's battery optimization (Doze whitelist)
+ *   status. Cached here for the same reason as permissionState. If NOT_WHITELISTED,
+ *   alarms may be killed during doze, so the yellow bar warns the user.
  */
 data class NuggetUiState(
     val nuggetText: String,
     val nuggetState: NuggetState,
     val reminderState: ReminderState,
     val reminderMinutesSinceMidnight: Int,
-    val postedDate: LocalDate?
+    val postedDate: LocalDate?,
+    val permissionState: PermissionState = PermissionState.UNKNOWN,
+    val batteryOptimizationState: BatteryOptimizationState = BatteryOptimizationState.UNKNOWN
 ) {
     companion object {
         /** Default state for a fresh install / first-ever launch. */
@@ -47,7 +55,9 @@ data class NuggetUiState(
             nuggetState = NuggetState.NO_NUGGET_SET,
             reminderState = ReminderState.PENDING,
             reminderMinutesSinceMidnight = defaultReminderMinutes,
-            postedDate = null
+            postedDate = null,
+            permissionState = PermissionState.UNKNOWN,
+            batteryOptimizationState = BatteryOptimizationState.UNKNOWN
         )
     }
 }

@@ -10,4 +10,22 @@
 
     <string name="notification_channel_name">Today\'s Nugget</string>
     <string name="notification_channel_description">Shows your saved nugget for the day</string>
+
+    <string name="settings">Settings</string>
+    <string name="reminder_time">Reminder Time</string>
+    <string name="set_reminder_time">Set reminder time</string>
+
+    <!-- Warning bar strings — informative, not demanding -->
+    <string name="warning_notifications_disabled">Notifications are turned off, so your reminder won\'t show. Tap to enable them in settings.</string>
+    <string name="warning_battery_optimization_enabled">Battery optimization may stop your reminder from firing on time. Tap to allow Nugget to run unrestricted.</string>
+    <string name="warning_both_issues">Notifications are off and battery optimization is on — your reminder may not show. Tap to fix both in settings.</string>
+
+    <!-- Time picker / settings sheet -->
+    <string name="time_picker_title">Reminder Time</string>
+    <string name="hour_label">Hour</string>
+    <string name="minute_label">Minute</string>
+    <string name="done">Done</string>
+    <string name="cancel">Cancel</string>
+    <string name="open_settings">Open Settings</string>
+
 </resources>

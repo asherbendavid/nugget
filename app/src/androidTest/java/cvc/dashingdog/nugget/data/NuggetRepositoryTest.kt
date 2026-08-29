@@ -1,5 +1,6 @@
 package cvc.dashingdog.nugget.data
 
+import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -18,6 +19,8 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
+import cvc.dashingdog.nugget.logic.PermissionState
+import cvc.dashingdog.nugget.logic.BatteryOptimizationState
 
 /**
  * Instrumented tests for NuggetRepository — real Android environment, real
@@ -43,10 +46,11 @@ import java.time.LocalDateTime
 class NuggetRepositoryTest {
 
     private lateinit var testFile: File
+    private lateinit var context: Context
 
     @Before
     fun setUp() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        context = InstrumentationRegistry.getInstrumentation().targetContext
         testFile = File(context.cacheDir, "nugget_test_${System.nanoTime()}.preferences_pb")
     }
 
@@ -156,5 +160,78 @@ class NuggetRepositoryTest {
 
         val reader = newRepository()
         assertEquals("persisted across process death", reader.state.first().nuggetText)
+    }
+
+    // --- Permission / battery optimization sync (Phase 3) ---
+
+    /**
+     * PermissionChecker queries real OS state, not a fake — so we can't
+     * assert an exact expected value here (device-dependent). What's
+     * behaviorally meaningful and worth locking in: a fresh repository
+     * starts at UNKNOWN for both fields (keys absent from a new DataStore
+     * file), and after one sync call, both have resolved to a real,
+     * non-UNKNOWN value on any device/emulator that supports the relevant
+     * APIs (all current test targets do — see dev-practices notes).
+     */
+    @Test
+    fun syncPermissionStates_resolvesFromUnknown() = runBlocking {
+        val repo = newRepository()
+
+        val before = repo.state.first()
+        assertEquals(PermissionState.UNKNOWN, before.permissionState)
+        assertEquals(BatteryOptimizationState.UNKNOWN, before.batteryOptimizationState)
+
+        repo.syncPermissionStates(context)
+
+        val after = repo.state.first()
+        assert(after.permissionState != PermissionState.UNKNOWN) {
+            "Expected permissionState to resolve away from UNKNOWN after sync"
+        }
+        assert(after.batteryOptimizationState != BatteryOptimizationState.UNKNOWN) {
+            "Expected batteryOptimizationState to resolve away from UNKNOWN after sync"
+        }
+    }
+
+    /**
+     * Calling sync twice in a row (nothing changed in between) should be
+     * idempotent — same resolved values both times. This is the
+     * observable half of the "only write when changed" optimization in
+     * syncPermissionStates(): we can't directly observe whether the second
+     * call skipped the DataStore write, but we CAN confirm it didn't
+     * corrupt or flip the persisted state, which is what actually matters.
+     */
+    @Test
+    fun syncPermissionStates_calledTwice_isIdempotent() = runBlocking {
+        val repo = newRepository()
+
+        repo.syncPermissionStates(context)
+        val first = repo.state.first()
+
+        repo.syncPermissionStates(context)
+        val second = repo.state.first()
+
+        assertEquals(first.permissionState, second.permissionState)
+        assertEquals(first.batteryOptimizationState, second.batteryOptimizationState)
+    }
+
+    // --- Reminder time configuration (Phase 3) ---
+
+    @Test
+    fun setReminderTime_persistsNewValue() = runBlocking {
+        val repo = newRepository()
+
+        repo.setReminderTime(context, 375) // 06:15
+
+        assertEquals(375, repo.state.first().reminderMinutesSinceMidnight)
+    }
+
+    @Test
+    fun setReminderTime_overwritesPreviousValue() = runBlocking {
+        val repo = newRepository()
+
+        repo.setReminderTime(context, 375) // 06:15
+        repo.setReminderTime(context, 1200) // 20:00
+
+        assertEquals(1200, repo.state.first().reminderMinutesSinceMidnight)
     }
 }

@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import cvc.dashingdog.nugget.logic.NuggetState
 import cvc.dashingdog.nugget.logic.NuggetUiState
+import cvc.dashingdog.nugget.logic.PermissionState
+import cvc.dashingdog.nugget.logic.BatteryOptimizationState
 import cvc.dashingdog.nugget.logic.ReminderState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -25,6 +27,11 @@ private object NuggetKeys {
     // Absence of this key means "no posted date" (NO_NUGGET_SET). Stored as
     // ISO-8601 (e.g. "2026-08-26") when present.
     val POSTED_DATE = stringPreferencesKey("posted_date")
+
+    // Phase 3: permission and battery optimization state caching.
+    // Queried on every resume; written when state changes.
+    val PERMISSION_STATE = stringPreferencesKey("permission_state")
+    val BATTERY_OPT_STATE = stringPreferencesKey("battery_opt_state")
 }
 
 /**
@@ -53,7 +60,13 @@ class NuggetDataStore(private val dataStore: DataStore<Preferences>) {
                 ?.let { ReminderState.valueOf(it) }
                 ?: ReminderState.PENDING,
             reminderMinutesSinceMidnight = prefs[NuggetKeys.REMINDER_MINUTES] ?: 480,
-            postedDate = prefs[NuggetKeys.POSTED_DATE]?.let { LocalDate.parse(it) }
+            postedDate = prefs[NuggetKeys.POSTED_DATE]?.let { LocalDate.parse(it) },
+            permissionState = prefs[NuggetKeys.PERMISSION_STATE]
+                ?.let { PermissionState.valueOf(it) }
+                ?: PermissionState.UNKNOWN,
+            batteryOptimizationState = prefs[NuggetKeys.BATTERY_OPT_STATE]
+                ?.let { BatteryOptimizationState.valueOf(it) }
+                ?: BatteryOptimizationState.UNKNOWN
         )
     }
 
@@ -68,6 +81,8 @@ class NuggetDataStore(private val dataStore: DataStore<Preferences>) {
             } else {
                 prefs.remove(NuggetKeys.POSTED_DATE)
             }
+            prefs[NuggetKeys.PERMISSION_STATE] = state.permissionState.name
+            prefs[NuggetKeys.BATTERY_OPT_STATE] = state.batteryOptimizationState.name
         }
     }
 }

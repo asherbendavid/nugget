@@ -13,8 +13,8 @@ android {
         applicationId = "cvc.dashingdog.nugget"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 4
+        versionName = "0.3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -56,4 +56,6 @@ dependencies {
 
     implementation("com.google.android.material:material:1.14.0")
 
+    implementation("androidx.activity:activity-ktx:1.13.0")
+    implementation("androidx.core:core-ktx:1.13.0")
 }

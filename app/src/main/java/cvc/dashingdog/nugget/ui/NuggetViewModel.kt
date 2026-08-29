@@ -45,4 +45,18 @@ class NuggetViewModel(private val repository: NuggetRepository) : ViewModel() {
             repository.evaluateRollover()
         }
     }
+
+    /** Called on Activity resume to detect permission/battery-optimization changes made outside the app. */
+    fun syncPermissionStates(context: android.content.Context) {
+        viewModelScope.launch {
+            repository.syncPermissionStates(context)
+        }
+    }
+
+    /** Called when the user confirms a new reminder time in the settings bottom sheet. */
+    fun setReminderTime(context: android.content.Context, minutesSinceMidnight: Int) {
+        viewModelScope.launch {
+            repository.setReminderTime(context, minutesSinceMidnight)
+        }
+    }
 }
