@@ -35,18 +35,16 @@ class NuggetNotificationManager(private val context: Context) {
     }
 
     private fun createChannelIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                context.getString(R.string.notification_channel_name),
-                NotificationManager.IMPORTANCE_LOW // persistent info, not urgent/noisy
-            ).apply {
-                description = context.getString(R.string.notification_channel_description)
-                setShowBadge(false)
-            }
-            val manager = context.getSystemService(NotificationManager::class.java)
-            manager?.createNotificationChannel(channel)
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            context.getString(R.string.notification_channel_name),
+            NotificationManager.IMPORTANCE_LOW // persistent info, not urgent/noisy
+        ).apply {
+            description = context.getString(R.string.notification_channel_description)
+            setShowBadge(false)
         }
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager?.createNotificationChannel(channel)
     }
 
     /**

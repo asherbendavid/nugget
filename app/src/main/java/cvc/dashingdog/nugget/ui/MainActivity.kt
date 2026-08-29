@@ -1,5 +1,6 @@
 package cvc.dashingdog.nugget.ui
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -25,6 +26,7 @@ import cvc.dashingdog.nugget.notifications.NuggetNotificationManager
 import cvc.dashingdog.nugget.permissions.PermissionRequester
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import androidx.core.net.toUri
 
 /**
  * Phase 3 adds: permission + battery-optimization request/recheck flow,
@@ -115,14 +117,14 @@ class MainActivity : AppCompatActivity() {
      * for the user rather than navigating Settings manually. Otherwise,
      * open the app's notification settings screen.
      */
+    @SuppressLint("BatteryLife")
     private fun onWarningSettingsClicked() {
         lifecycleScope.launch {
             val uiState = viewModel.state.first()
-            if (uiState.batteryOptimizationState == BatteryOptimizationState.NOT_WHITELISTED &&
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+            if (uiState.batteryOptimizationState == BatteryOptimizationState.NOT_WHITELISTED
             ) {
                 val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                    data = Uri.parse("package:$packageName")
+                    data = "package:$packageName".toUri()
                 }
                 startActivity(intent)
             } else {

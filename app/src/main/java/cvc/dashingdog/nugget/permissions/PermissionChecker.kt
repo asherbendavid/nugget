@@ -52,17 +52,14 @@ class PermissionChecker(private val context: Context) {
      * manifest for this query to behave correctly.
      */
     fun getBatteryOptimizationState(): BatteryOptimizationState {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-            val isWhitelisted = try {
-                pm.isIgnoringBatteryOptimizations(context.packageName)
-            } catch (e: Exception) {
-                false
-            }
-            if (isWhitelisted) BatteryOptimizationState.WHITELISTED
-            else BatteryOptimizationState.NOT_WHITELISTED
-        } else {
-            BatteryOptimizationState.UNKNOWN
+        return
+        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val isWhitelisted = try {
+            pm.isIgnoringBatteryOptimizations(context.packageName)
+        } catch (e: Exception) {
+            false
         }
+        if (isWhitelisted) BatteryOptimizationState.WHITELISTED
+        else BatteryOptimizationState.NOT_WHITELISTED
     }
 }

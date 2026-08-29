@@ -43,7 +43,7 @@ class AlarmSchedulerTest {
     private fun captureSchedulingDecisions(
         nuggetState: NuggetState,
         reminderState: ReminderState,
-        reminderMinutesSinceMidnight: Int,
+        @Suppress("SameParameterValue") reminderMinutesSinceMidnight: Int,
         postedDate: LocalDate?,
         dateProvider: DateProvider
     ): MockAlarmSchedulerDecisions {
