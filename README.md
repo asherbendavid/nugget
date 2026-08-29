@@ -127,6 +127,10 @@ A few decisions worth knowing if you're reading this code cold:
   than DataStore's flat key-value model), including retaining both entries when a same-day
   overwrite occurs (currently the earlier entry is simply lost).
 
+## Credits & attributions
+
+See [ATTRIBUTIONS.md](ATTRIBUTIONS.md) for inspiration, libraries used, and media credits.
+
 ---
 
 *Personal project — built by Chris ([@asherbendavid](https://github.com/asherbendavid)) under
