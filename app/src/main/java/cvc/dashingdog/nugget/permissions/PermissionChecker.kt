@@ -1,5 +1,6 @@
 package cvc.dashingdog.nugget.permissions
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.os.PowerManager
@@ -51,15 +52,19 @@ class PermissionChecker(private val context: Context) {
      * Note: REQUEST_IGNORE_BATTERY_OPTIMIZATIONS must be declared in the
      * manifest for this query to behave correctly.
      */
+    @SuppressLint("ObsoleteSdkInt")
     fun getBatteryOptimizationState(): BatteryOptimizationState {
-        return
-        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-        val isWhitelisted = try {
-            pm.isIgnoringBatteryOptimizations(context.packageName)
-        } catch (e: Exception) {
-            false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+            val isWhitelisted = try {
+                pm.isIgnoringBatteryOptimizations(context.packageName)
+            } catch (e: Exception) {
+                false
+            }
+            if (isWhitelisted) BatteryOptimizationState.WHITELISTED
+            else BatteryOptimizationState.NOT_WHITELISTED
+        } else {
+            BatteryOptimizationState.UNKNOWN
         }
-        if (isWhitelisted) BatteryOptimizationState.WHITELISTED
-        else BatteryOptimizationState.NOT_WHITELISTED
     }
 }
